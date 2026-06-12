@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meme Runner</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #0b0b14;
+      color: white;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    h1 {
+      margin-top: 20px;
+      color: #ffd84d;
+    }
+
+    #game {
+      width: 900px;
+      height: 360px;
+      background: linear-gradient(#18182f, #07070c);
+      border: 3px solid #ffd84d;
+      margin: 30px auto;
+      position: relative;
+      overflow: hidden;
+      border-radius: 14px;
+    }
+
+    #ground {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      height: 60px;
+      background: #151515;
+      border-top: 3px solid #29ff7a;
+    }
+
+    #player {
+      position: absolute;
+      bottom: 60px;
+      left: 80px;
+      font-size: 54px;
+    }
+
+    #obstacle {
+      position: absolute;
+      bottom: 60px;
+      right: -80px;
+      font-size: 46px;
+    }
+
+    #coin {
+      position: absolute;
+      bottom: 150px;
+      right: -180px;
+      font-size: 36px;
+    }
+
+    #score {
+      font-size: 22px;
+      margin-top: 10px;
+    }
+
+    #message {
+      font-size: 18px;
+      color: #ddd;
+    }
+
+    button {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 10px;
+      background: #ffd84d;
+      color: #111;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 12px;
+    }
+
+    button:hover {
+      background: #ffec8a;
+    }
+
+    .jump {
+      animation: jump 0.65s ease-out;
+    }
+
+    @keyframes jump {
+      0% { bottom: 60px; }
+      45% { bottom: 190px; }
+      100% { bottom: 60px; }
+    }
+
+    .moveObstacle {
+      animation: moveObstacle 2s linear infinite;
+    }
+
+    @keyframes moveObstacle {
+      from { right: -80px; }
+      to { right: 950px; }
+    }
+
+    .moveCoin {
+      animation: moveCoin 3s linear infinite;
+    }
+
+    @keyframes moveCoin {
+      from { right: -180px; }
+      to { right: 950px; }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🐸 Meme Runner</h1>
+  <p id="message">Press SPACE to jump. Avoid rug pulls and collect coins.</p>
+
+  <div id="score">Score: 0 | Coins: 0</div>
+
+  <div id="game">
+    <div id="player">🐸</div>
+    <div id="obstacle">💀</div>
+    <div id="coin">🪙</div>
+    <div id="ground"></div>
+  </div>
+
+  <button onclick="restartGame()">Restart Game</button>
+
+  <script>
+    const player = document.getElementById("player");
+    const obstacle = document.getElementById("obstacle");
+    const coin = document.getElementById("coin");
+    const scoreText = document.getElementById("score");
+    const message = document.getElementById("message");
+
+    let score = 0;
+    let coins = 0;
+    let gameOver = false;
+
+    obstacle.classList.add("moveObstacle");
+    coin.classList.add("moveCoin");
+
+    function jump() {
+      if (gameOver) return;
+      if (!player.classList.contains("jump")) {
+        player.classList.add("jump");
+        setTimeout(() => {
+          player.classList.remove("jump");
+        }, 650);
+      }
+    }
+
+    document.addEventListener("keydown", function(event) {
+      if (event.code === "Space") {
+        jump();
+      }
+    });
+
+    setInterval(() => {
+      if (!gameOver) {
+        score++;
+        scoreText.innerText = "Score: " + score + " | Coins: " + coins;
+      }
+    }, 200);
+
+    const checkCollision = setInterval(() => {
+      const playerBox = player.getBoundingClientRect();
+      const obstacleBox = obstacle.getBoundingClientRect();
+      const coinBox = coin.getBoundingClientRect();
+
+      const hitObstacle =
+        playerBox.left < obstacleBox.right &&
+        playerBox.right > obstacleBox.left &&
+        playerBox.top < obstacleBox.bottom &&
+        playerBox.bottom > obstacleBox.top;
+
+      const collectCoin =
+        playerBox.left < coinBox.right &&
+        playerBox.right > coinBox.left &&
+        playerBox.top < coinBox.bottom &&
+        playerBox.bottom > coinBox.top;
+
+      if (hitObstacle && !gameOver) {
+        gameOver = true;
+        obstacle.style.animationPlayState = "paused";
+        coin.style.animationPlayState = "paused";
+        message.innerText = "Game Over! You got rugged 💀";
+      }
+
+      if (collectCoin && !gameOver) {
+        coins++;
+        score += 10;
+        scoreText.innerText = "Score: " + score + " | Coins: " + coins;
+        coin.style.display = "none";
+
+        setTimeout(() => {
+          coin.style.display = "block";
+        }, 800);
+      }
+    }, 10);
+
+    function restartGame() {
+      location.reload();
+    }
+  </script>
+
+</body>
+</html>
